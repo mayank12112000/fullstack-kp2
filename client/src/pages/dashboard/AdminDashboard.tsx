@@ -1,16 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { Users, BookOpen, Building, TrendingUp } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
-import Sidebar from "@/components/layout/Sidebar";
-import StatsCard from "@/components/dashboard/StatsCard";
-import PerformanceChart from "@/components/dashboard/PerformanceChart";
-import RecentActivity from "@/components/dashboard/RecentActivity";
-import { useAuth } from "@/hooks/useAuth";
-import { usersAPI, coursesAPI, institutionsAPI } from "@/lib/api";
-import LoadingSpinner from "@/components/common/LoadingSpinner";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import Navbar from "../../components/layout/Navbar";
+import Sidebar from "../../components/layout/Sidebar";
+import StatsCard from "../../components/dashboard/StatsCard";
+import PerformanceChart from "../../components/dashboard/PerformanceChart";
+import RecentActivity from "../../components/dashboard/RecentActivity";
+import { useAuth } from "../../hooks/useAuth";
+import { usersAPI, coursesAPI, institutionsAPI } from "../../lib/api";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
+import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
+import { Badge } from "../../components/ui/badge";
+import { Button } from "../../components/ui/button";
 import { Link } from "wouter";
 
 export default function AdminDashboard() {

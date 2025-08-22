@@ -1,18 +1,18 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BarChart3, TrendingUp, Users, BookOpen, Calendar, Download } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
-import Sidebar from "@/components/layout/Sidebar";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
-import { useAuth } from "@/hooks/useAuth";
-import { coursesAPI, attendanceAPI, submissionsAPI } from "@/lib/api";
-import LoadingSpinner from "@/components/common/LoadingSpinner";
-import PerformanceChart from "@/components/dashboard/PerformanceChart";
+import Navbar from "../../components/layout/Navbar";
+import Sidebar from "../../components/layout/Sidebar";
+import { Button } from "../../components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
+import { Progress } from "../../components/ui/progress";
+import { Badge } from "../../components/ui/badge";
+import { useAuth } from "../../hooks/useAuth";
+import { coursesAPI, attendanceAPI, submissionsAPI } from "../../lib/api";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
+import PerformanceChart from "../../components/dashboard/PerformanceChart";
 
 export default function AnalyticsPage() {
   const { user } = useAuth();

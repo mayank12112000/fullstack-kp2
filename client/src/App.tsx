@@ -1,32 +1,32 @@
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "./components/ui/toaster";
+import { TooltipProvider } from "./components/ui/tooltip";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 
 // Pages
-import HomePage from "@/pages/HomePage";
-import LoginPage from "@/pages/LoginPage";
-import RegisterPage from "@/pages/RegisterPage";
-import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
-import StudentDashboard from "@/pages/dashboard/StudentDashboard";
-import TeacherDashboard from "@/pages/dashboard/TeacherDashboard";
-import AdminDashboard from "@/pages/dashboard/AdminDashboard";
-import InstituteAdminDashboard from "@/pages/dashboard/InstituteAdminDashboard";
-import CoursesPage from "@/pages/courses/CoursesPage";
-import CreateCoursePage from "@/pages/courses/CreateCoursePage";
-import CourseDetailsPage from "@/pages/courses/CourseDetailsPage";
-import SchedulePage from "@/pages/schedule/SchedulePage";
-import AttendancePage from "@/pages/attendance/AttendancePage";
-import AnalyticsPage from "@/pages/analytics/AnalyticsPage";
-import AssignmentsPage from "@/pages/assignments/AssignmentsPage";
-import GradebookPage from "@/pages/gradebook/GradebookPage";
-import ForumsPage from "@/pages/forums/ForumsPage";
-import ReportsPage from "@/pages/reports/ReportsPage";
-import ProfilePage from "@/pages/profile/ProfilePage";
-import NotFound from "@/pages/not-found";
+import HomePage from "./pages/HomePage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import StudentDashboard from "./pages/dashboard/StudentDashboard";
+import TeacherDashboard from "./pages/dashboard/TeacherDashboard";
+import AdminDashboard from "./pages/dashboard/AdminDashboard";
+import InstituteAdminDashboard from "./pages/dashboard/InstituteAdminDashboard";
+import CoursesPage from "./pages/courses/CoursesPage";
+import CreateCoursePage from "./pages/courses/CreateCoursePage";
+import CourseDetailsPage from "./pages/courses/CourseDetailsPage";
+import SchedulePage from "./pages/schedule/SchedulePage";
+import AttendancePage from "./pages/attendance/AttendancePage";
+import AnalyticsPage from "./pages/analytics/AnalyticsPage";
+import AssignmentsPage from "./pages/assignments/AssignmentsPage";
+import GradebookPage from "./pages/gradebook/GradebookPage";
+import ForumsPage from "./pages/forums/ForumsPage";
+import ReportsPage from "./pages/reports/ReportsPage";
+import ProfilePage from "./pages/profile/ProfilePage";
+import NotFound from "./pages/not-found";
 
 function Router() {
   return (

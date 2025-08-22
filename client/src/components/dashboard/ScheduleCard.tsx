@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Clock, MapPin, Users, ExternalLink } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { useAuth } from "@/hooks/useAuth";
-import { schedulesAPI, coursesAPI } from "@/lib/api";
-import LoadingSpinner from "@/components/common/LoadingSpinner";
+import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
+import { Button } from "../../components/ui/button";
+import { Badge } from "../../components/ui/badge";
+import { useAuth } from "../../hooks/useAuth";
+import { schedulesAPI, coursesAPI } from "../../lib/api";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 interface ScheduleCardProps {
   userRole: string;

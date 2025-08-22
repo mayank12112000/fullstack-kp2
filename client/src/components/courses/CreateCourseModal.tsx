@@ -3,22 +3,37 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { X, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+
+import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Textarea } from "../../components/ui/textarea";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useAuth } from "@/hooks/useAuth";
-import { insertCourseSchema, type InsertCourse } from "@shared/schema";
-import { coursesAPI } from "@/lib/api";
-import { useToast } from "@/hooks/use-toast";
+} from "../../components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../../components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select";
+import { useAuth } from "../../hooks/useAuth";
+import { z } from "zod";
+
+const insertCourseSchema = z.object({
+  name: z.string().min(1, "Course name is required"),
+  code: z.string().min(1, "Course code is required"),
+  description: z.string().optional(),
+  gradeLevel: z.string().min(1, "Grade level is required"),
+  semester: z.string().min(1, "Semester is required"),
+  credits: z.number().min(1).max(6),
+  teacherId: z.string().optional(),
+  institutionId: z.string().optional(),
+  isActive: z.boolean().default(true),
+});
+
+type InsertCourse = z.infer<typeof insertCourseSchema>;
+import { coursesAPI } from "../../lib/api";
+import { useToast } from "../../hooks/use-toast";
 
 interface CreateCourseModalProps {
   isOpen: boolean;

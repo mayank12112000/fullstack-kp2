@@ -12,13 +12,13 @@ import {
   Settings,
   Plus,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-import { useAuth } from "@/hooks/useAuth";
-import { cn } from "@/lib/utils";
-import type { NavItem } from "@/types";
+import { Button } from "../../components/ui/button";
+import { ScrollArea } from "../../components/ui/scroll-area";
+import { Separator } from "../../components/ui/separator";
+import { Badge } from "../../components/ui/badge";
+import { useAuth } from "../../hooks/useAuth";
+import { cn } from "../../lib/utils";
+import type { NavItem } from "../../types";
 
 interface SidebarProps {
   className?: string;

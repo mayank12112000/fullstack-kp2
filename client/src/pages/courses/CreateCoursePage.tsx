@@ -4,18 +4,19 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
-import Sidebar from "@/components/layout/Sidebar";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useAuth } from "@/hooks/useAuth";
-import { insertCourseSchema, type InsertCourse } from "@shared/schema";
-import { coursesAPI } from "@/lib/api";
-import { useToast } from "@/hooks/use-toast";
+import Navbar from "../../components/layout/Navbar";
+import Sidebar from "../../components/layout/Sidebar";
+import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Textarea } from "../../components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../../components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select";
+import { useAuth } from "../../hooks/useAuth";
+import { insertCourseSchema } from "../../shared/schema2";
+import type { InsertCourse } from "../../shared/schema2";
+import { coursesAPI } from "../../lib/api";
+import { useToast } from "../../hooks/use-toast";
 import { Link } from "wouter";
 
 export default function CreateCoursePage() {
@@ -69,7 +70,7 @@ export default function CreateCoursePage() {
   };
 
   // Only allow teachers, admins, and institute admins to create courses
-  if (!user || !['teacher', 'admin', 'institute_admin'].includes(user.role)) {
+  if (!user || !['teacher', 'admin', 'institute_admin'].includes(user.role || '')) {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />

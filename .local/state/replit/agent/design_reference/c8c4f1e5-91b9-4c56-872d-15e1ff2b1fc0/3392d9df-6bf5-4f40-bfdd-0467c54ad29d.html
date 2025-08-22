@@ -1,0 +1,649 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPlatform - Educational Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    primary: '#1976D2',
+                    secondary: '#388E3C',
+                    accent: '#F57C00',
+                    muted: '#757575',
+                    background: '#FAFAFA'
+                },
+                fontFamily: {
+                    'inter': ['Inter', 'sans-serif']
+                }
+            }
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="font-inter bg-background min-h-screen">
+    <!-- @COMPONENT: NavigationHeader -->
+    <nav class="bg-white shadow-md border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-2xl font-bold text-primary">EduPlatform</h1>
+                    </div>
+                    <!-- @STATE: currentRole:string = 'teacher' -->
+                    <div class="hidden md:block ml-10">
+                        <div class="flex items-baseline space-x-4">
+                            <a href="#" class="text-primary border-b-2 border-primary px-3 py-2 text-sm font-medium">Dashboard</a>
+                            <a href="#" class="text-muted hover:text-gray-900 px-3 py-2 text-sm font-medium">Courses</a>
+                            <a href="#" class="text-muted hover:text-gray-900 px-3 py-2 text-sm font-medium">Schedule</a>
+                            <a href="#" class="text-muted hover:text-gray-900 px-3 py-2 text-sm font-medium">Analytics</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="text-muted hover:text-gray-900">
+                        <i class="fas fa-bell text-lg"></i>
+                        <span class="absolute -mt-1 ml-2 px-1 py-0.5 text-xs bg-red-500 text-white rounded-full">3</span>
+                    </button>
+                    <div class="flex items-center space-x-2">
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=32&h=32" alt="Profile" class="w-8 h-8 rounded-full" data-mock-image="true" />
+                        <span class="text-sm font-medium text-gray-700" data-bind="user.name">Dr. Sarah Johnson</span>
+                        <i class="fas fa-chevron-down text-xs text-muted"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- @END_COMPONENT: NavigationHeader -->
+
+    <div class="flex">
+        <!-- @COMPONENT: Sidebar -->
+        <aside class="w-64 bg-white shadow-lg min-h-screen hidden lg:block">
+            <div class="p-6">
+                <div class="space-y-1">
+                    <a href="#" class="flex items-center px-4 py-3 text-primary bg-blue-50 rounded-lg">
+                        <i class="fas fa-tachometer-alt mr-3"></i>
+                        Dashboard
+                    </a>
+                    <a href="#" class="flex items-center px-4 py-3 text-muted hover:text-gray-900 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-book-open mr-3"></i>
+                        My Courses
+                    </a>
+                    <a href="#" class="flex items-center px-4 py-3 text-muted hover:text-gray-900 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-calendar-alt mr-3"></i>
+                        Schedule
+                    </a>
+                    <a href="#" class="flex items-center px-4 py-3 text-muted hover:text-gray-900 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-users mr-3"></i>
+                        Students
+                    </a>
+                    <a href="#" class="flex items-center px-4 py-3 text-muted hover:text-gray-900 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-chart-bar mr-3"></i>
+                        Analytics
+                    </a>
+                    <a href="#" class="flex items-center px-4 py-3 text-muted hover:text-gray-900 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-clipboard-check mr-3"></i>
+                        Attendance
+                    </a>
+                    <a href="#" class="flex items-center px-4 py-3 text-muted hover:text-gray-900 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-graduation-cap mr-3"></i>
+                        Grade Book
+                    </a>
+                    <a href="#" class="flex items-center px-4 py-3 text-muted hover:text-gray-900 hover:bg-gray-50 rounded-lg">
+                        <i class="fas fa-comments mr-3"></i>
+                        Forums
+                    </a>
+                </div>
+            </div>
+        </aside>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: MainContent -->
+        <main class="flex-1 p-6">
+            <!-- Dashboard Header -->
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-900">Teacher Dashboard</h2>
+                <p class="text-muted mt-2">Welcome back, Dr. Johnson. Here's what's happening with your classes today.</p>
+            </div>
+
+            <!-- Quick Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- @MAP: statsCards.map(card => ( -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-muted">Total Students</p>
+                            <p class="text-3xl font-bold text-gray-900" data-bind="stats.totalStudents">127</p>
+                        </div>
+                        <div class="bg-blue-100 p-3 rounded-lg">
+                            <i class="fas fa-users text-primary text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center">
+                        <span class="text-green-500 text-sm font-medium">+5.2%</span>
+                        <span class="text-muted text-sm ml-1">from last month</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-muted">Active Courses</p>
+                            <p class="text-3xl font-bold text-gray-900" data-bind="stats.activeCourses">8</p>
+                        </div>
+                        <div class="bg-green-100 p-3 rounded-lg">
+                            <i class="fas fa-book-open text-secondary text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center">
+                        <span class="text-green-500 text-sm font-medium">+2</span>
+                        <span class="text-muted text-sm ml-1">new this semester</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-muted">Avg. Attendance</p>
+                            <p class="text-3xl font-bold text-gray-900" data-bind="stats.avgAttendance">94%</p>
+                        </div>
+                        <div class="bg-orange-100 p-3 rounded-lg">
+                            <i class="fas fa-clipboard-check text-accent text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center">
+                        <span class="text-green-500 text-sm font-medium">+2.1%</span>
+                        <span class="text-muted text-sm ml-1">from last week</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-muted">Pending Reviews</p>
+                            <p class="text-3xl font-bold text-gray-900" data-bind="stats.pendingReviews">23</p>
+                        </div>
+                        <div class="bg-red-100 p-3 rounded-lg">
+                            <i class="fas fa-clock text-red-500 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center">
+                        <span class="text-red-500 text-sm font-medium">+5</span>
+                        <span class="text-muted text-sm ml-1">assignments due</span>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Today's Schedule -->
+                <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-semibold text-gray-900">Today's Schedule</h3>
+                        <button class="text-primary hover:text-blue-700 text-sm font-medium">View All</button>
+                    </div>
+                    <div class="space-y-4">
+                        <!-- @MAP: todaySchedule.map(class => ( -->
+                        <div class="flex items-center p-4 bg-gray-50 rounded-lg" data-mock="true">
+                            <div class="flex-shrink-0 w-16 text-center">
+                                <p class="text-sm font-semibold text-gray-900">9:00</p>
+                                <p class="text-xs text-muted">AM</p>
+                            </div>
+                            <div class="ml-4 flex-1">
+                                <h4 class="text-sm font-semibold text-gray-900">Advanced Mathematics</h4>
+                                <p class="text-xs text-muted">Room 204 • Grade 12A</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-green-100 text-green-800">
+                                        <i class="fas fa-circle text-green-500 text-xs mr-1"></i>
+                                        In Progress
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <button class="text-primary hover:text-blue-700">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center p-4 bg-gray-50 rounded-lg" data-mock="true">
+                            <div class="flex-shrink-0 w-16 text-center">
+                                <p class="text-sm font-semibold text-gray-900">11:00</p>
+                                <p class="text-xs text-muted">AM</p>
+                            </div>
+                            <div class="ml-4 flex-1">
+                                <h4 class="text-sm font-semibold text-gray-900">Statistics & Probability</h4>
+                                <p class="text-xs text-muted">Room 201 • Grade 11B</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800">
+                                        <i class="fas fa-clock text-blue-500 text-xs mr-1"></i>
+                                        Upcoming
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <button class="text-primary hover:text-blue-700">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center p-4 bg-gray-50 rounded-lg" data-mock="true">
+                            <div class="flex-shrink-0 w-16 text-center">
+                                <p class="text-sm font-semibold text-gray-900">2:00</p>
+                                <p class="text-xs text-muted">PM</p>
+                            </div>
+                            <div class="ml-4 flex-1">
+                                <h4 class="text-sm font-semibold text-gray-900">Calculus Workshop</h4>
+                                <p class="text-xs text-muted">Lab 305 • Grade 12C</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-orange-100 text-orange-800">
+                                        <i class="fas fa-clock text-orange-500 text-xs mr-1"></i>
+                                        Upcoming
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <button class="text-primary hover:text-blue-700">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <h3 class="text-xl font-semibold text-gray-900 mb-6">Quick Actions</h3>
+                    <div class="space-y-3">
+                        <button class="w-full flex items-center p-3 text-left bg-primary text-white rounded-lg hover:bg-blue-700 transition-colors" data-event="click:handleCreateCourse">
+                            <i class="fas fa-plus mr-3"></i>
+                            Create New Course
+                        </button>
+                        <button class="w-full flex items-center p-3 text-left bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors" data-event="click:handleTakeAttendance">
+                            <i class="fas fa-clipboard-check mr-3"></i>
+                            Take Attendance
+                        </button>
+                        <button class="w-full flex items-center p-3 text-left bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors" data-event="click:handleGradeAssignments">
+                            <i class="fas fa-graduation-cap mr-3"></i>
+                            Grade Assignments
+                        </button>
+                        <button class="w-full flex items-center p-3 text-left bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors" data-event="click:handleSendAnnouncement">
+                            <i class="fas fa-bullhorn mr-3"></i>
+                            Send Announcement
+                        </button>
+                        <button class="w-full flex items-center p-3 text-left bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors" data-event="click:handleGenerateReport">
+                            <i class="fas fa-chart-line mr-3"></i>
+                            Generate Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Student Performance Chart -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-semibold text-gray-900">Class Performance Trends</h3>
+                        <select class="text-sm border border-gray-300 rounded-lg px-3 py-1">
+                            <option>Last 30 days</option>
+                            <option>Last 60 days</option>
+                            <option>This semester</option>
+                        </select>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-semibold text-gray-900">Recent Activity</h3>
+                        <button class="text-primary hover:text-blue-700 text-sm font-medium">View All</button>
+                    </div>
+                    <div class="space-y-4">
+                        <!-- @MAP: recentActivity.map(activity => ( -->
+                        <div class="flex items-start space-x-3" data-mock="true">
+                            <div class="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-user-plus text-primary text-sm"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm text-gray-900">
+                                    <span class="font-medium">Emma Thompson</span> joined Advanced Mathematics
+                                </p>
+                                <p class="text-xs text-muted">2 minutes ago</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-3" data-mock="true">
+                            <div class="flex-shrink-0 w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-check text-secondary text-sm"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm text-gray-900">
+                                    <span class="font-medium">Michael Chen</span> submitted Assignment 3
+                                </p>
+                                <p class="text-xs text-muted">15 minutes ago</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-3" data-mock="true">
+                            <div class="flex-shrink-0 w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-comments text-accent text-sm"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm text-gray-900">
+                                    New discussion post in <span class="font-medium">Statistics Forum</span>
+                                </p>
+                                <p class="text-xs text-muted">1 hour ago</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-3" data-mock="true">
+                            <div class="flex-shrink-0 w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-exclamation text-red-500 text-sm"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm text-gray-900">
+                                    <span class="font-medium">3 students</span> marked absent in morning session
+                                </p>
+                                <p class="text-xs text-muted">2 hours ago</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-3" data-mock="true">
+                            <div class="flex-shrink-0 w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-upload text-purple-500 text-sm"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm text-gray-900">
+                                    Course material uploaded to <span class="font-medium">Calculus Workshop</span>
+                                </p>
+                                <p class="text-xs text-muted">3 hours ago</p>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Assignments & Notifications -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Upcoming Assignments -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-semibold text-gray-900">Upcoming Deadlines</h3>
+                        <button class="text-primary hover:text-blue-700 text-sm font-medium">Manage All</button>
+                    </div>
+                    <div class="space-y-4">
+                        <!-- @MAP: upcomingDeadlines.map(deadline => ( -->
+                        <div class="flex items-center justify-between p-4 bg-red-50 border border-red-200 rounded-lg" data-mock="true">
+                            <div class="flex items-center space-x-3">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-clock text-red-500"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-gray-900">Midterm Exam Grading</h4>
+                                    <p class="text-xs text-muted">Statistics & Probability • Due in 2 days</p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-medium text-red-600 bg-red-100 px-2 py-1 rounded-full">Urgent</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-yellow-50 border border-yellow-200 rounded-lg" data-mock="true">
+                            <div class="flex items-center space-x-3">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-file-alt text-yellow-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-gray-900">Assignment 4 Review</h4>
+                                    <p class="text-xs text-muted">Advanced Mathematics • Due in 5 days</p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-medium text-yellow-700 bg-yellow-100 px-2 py-1 rounded-full">Medium</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-blue-50 border border-blue-200 rounded-lg" data-mock="true">
+                            <div class="flex items-center space-x-3">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-calendar text-blue-500"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-gray-900">Parent-Teacher Meeting</h4>
+                                    <p class="text-xs text-muted">Grade 12A • Next week</p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-medium text-blue-700 bg-blue-100 px-2 py-1 rounded-full">Scheduled</span>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+
+                <!-- Course Overview -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-semibold text-gray-900">Course Overview</h3>
+                        <button class="text-primary hover:text-blue-700 text-sm font-medium">View Details</button>
+                    </div>
+                    <div class="space-y-4">
+                        <!-- @MAP: courseOverview.map(course => ( -->
+                        <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg" data-mock="true">
+                            <div class="flex items-center space-x-3">
+                                <!-- Modern mathematical education interface design -->
+                                <img src="https://images.unsplash.com/photo-1509228468518-180dd4864904?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=48&h=48" alt="Course thumbnail" class="w-12 h-12 rounded-lg object-cover" data-mock-image="true" />
+                                <div>
+                                    <h4 class="text-sm font-semibold text-gray-900">Advanced Mathematics</h4>
+                                    <p class="text-xs text-muted">32 students • Grade 12A</p>
+                                    <div class="flex items-center mt-1">
+                                        <div class="w-24 bg-gray-200 rounded-full h-1.5">
+                                            <div class="bg-primary h-1.5 rounded-full" style="width: 75%"></div>
+                                        </div>
+                                        <span class="text-xs text-muted ml-2">75% complete</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-gray-900">92%</p>
+                                <p class="text-xs text-muted">Avg. Score</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg" data-mock="true">
+                            <div class="flex items-center space-x-3">
+                                <!-- Statistics and data visualization learning environment -->
+                                <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=48&h=48" alt="Course thumbnail" class="w-12 h-12 rounded-lg object-cover" data-mock-image="true" />
+                                <div>
+                                    <h4 class="text-sm font-semibold text-gray-900">Statistics & Probability</h4>
+                                    <p class="text-xs text-muted">28 students • Grade 11B</p>
+                                    <div class="flex items-center mt-1">
+                                        <div class="w-24 bg-gray-200 rounded-full h-1.5">
+                                            <div class="bg-secondary h-1.5 rounded-full" style="width: 60%"></div>
+                                        </div>
+                                        <span class="text-xs text-muted ml-2">60% complete</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-gray-900">88%</p>
+                                <p class="text-xs text-muted">Avg. Score</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg" data-mock="true">
+                            <div class="flex items-center space-x-3">
+                                <!-- Advanced calculus and analytical thinking classroom -->
+                                <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=48&h=48" alt="Course thumbnail" class="w-12 h-12 rounded-lg object-cover" data-mock-image="true" />
+                                <div>
+                                    <h4 class="text-sm font-semibold text-gray-900">Calculus Workshop</h4>
+                                    <p class="text-xs text-muted">24 students • Grade 12C</p>
+                                    <div class="flex items-center mt-1">
+                                        <div class="w-24 bg-gray-200 rounded-full h-1.5">
+                                            <div class="bg-accent h-1.5 rounded-full" style="width: 45%"></div>
+                                        </div>
+                                        <span class="text-xs text-muted ml-2">45% complete</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-gray-900">85%</p>
+                                <p class="text-xs text-muted">Avg. Score</p>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+            </div>
+        </main>
+        <!-- @END_COMPONENT: MainContent -->
+    </div>
+
+    <!-- @COMPONENT: Modal (Create Course) -->
+    <!-- @STATE: showCreateCourseModal:boolean = false -->
+    <div id="createCourseModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-xl bg-white">
+            <div class="mt-3">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold text-gray-900">Create New Course</h3>
+                    <button id="closeModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <form class="space-y-6" data-event="submit:handleCreateCourse">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Course Name</label>
+                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Enter course name" data-mock="true" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Course Code</label>
+                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="e.g., MATH101" data-mock="true" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                        <textarea rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Enter course description" data-mock="true"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Grade Level</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                <option>Grade 9</option>
+                                <option>Grade 10</option>
+                                <option>Grade 11</option>
+                                <option>Grade 12</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Semester</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                <option>Fall 2024</option>
+                                <option>Spring 2024</option>
+                                <option>Summer 2024</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Credits</label>
+                            <input type="number" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="3" min="1" max="6" data-mock="true" />
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3 pt-4">
+                        <button type="button" id="cancelCreate" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-primary" data-implementation="Should validate form before submission">
+                            Create Course
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: Modal -->
+
+    <script>
+    (function() {
+        // TODO: Implement Redux state management
+        // TODO: Implement API calls for data fetching
+        // TODO: Implement role-based access controls
+        
+        // Performance Chart
+        const ctx = document.getElementById('performanceChart')?.getContext('2d');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                    datasets: [{
+                        label: 'Class Average',
+                        data: [85, 87, 89, 92],
+                        borderColor: '#1976D2',
+                        backgroundColor: 'rgba(25, 118, 210, 0.1)',
+                        tension: 0.4
+                    }, {
+                        label: 'Attendance Rate',
+                        data: [92, 94, 91, 96],
+                        borderColor: '#388E3C',
+                        backgroundColor: 'rgba(56, 142, 60, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 80,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        // Modal functionality
+        const createCourseBtn = document.querySelector('[data-event="click:handleCreateCourse"]');
+        const modal = document.getElementById('createCourseModal');
+        const closeModal = document.getElementById('closeModal');
+        const cancelCreate = document.getElementById('cancelCreate');
+
+        function showModal() {
+            modal?.classList.remove('hidden');
+        }
+
+        function hideModal() {
+            modal?.classList.add('hidden');
+        }
+
+        createCourseBtn?.addEventListener('click', showModal);
+        closeModal?.addEventListener('click', hideModal);
+        cancelCreate?.addEventListener('click', hideModal);
+
+        // Close modal when clicking outside
+        modal?.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                hideModal();
+            }
+        });
+
+        // TODO: Implement form validation and submission
+        // TODO: Implement drag-and-drop functionality for content management
+        // TODO: Implement search and filter functionality
+        // TODO: Implement notification system
+        // TODO: Implement real-time updates for attendance and performance data
+    })();
+    </script>
+</body>
+</html>

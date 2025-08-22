@@ -1,16 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { Users, BookOpen, ClipboardCheck, Clock } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
-import Sidebar from "@/components/layout/Sidebar";
-import StatsCard from "@/components/dashboard/StatsCard";
-import ScheduleCard from "@/components/dashboard/ScheduleCard";
-import QuickActions from "@/components/dashboard/QuickActions";
-import PerformanceChart from "@/components/dashboard/PerformanceChart";
-import RecentActivity from "@/components/dashboard/RecentActivity";
-import CourseOverview from "@/components/dashboard/CourseOverview";
-import { useAuth } from "@/hooks/useAuth";
-import { coursesAPI, attendanceAPI, submissionsAPI } from "@/lib/api";
-import LoadingSpinner from "@/components/common/LoadingSpinner";
+import Navbar from "../../components/layout/Navbar";
+import Sidebar from "../../components/layout/Sidebar";
+import StatsCard from "../../components/dashboard/StatsCard";
+import ScheduleCard from "../../components/dashboard/ScheduleCard";
+import QuickActions from "../../components/dashboard/QuickActions";
+import PerformanceChart from "../../components/dashboard/PerformanceChart";
+import RecentActivity from "../../components/dashboard/RecentActivity";
+import CourseOverview from "../../components/dashboard/CourseOverview";
+import { useAuth } from "../../hooks/useAuth";
+import { coursesAPI, attendanceAPI, submissionsAPI } from "../../lib/api";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 export default function TeacherDashboard() {
   const { user } = useAuth();

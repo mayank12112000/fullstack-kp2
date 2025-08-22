@@ -1,7 +1,7 @@
 import { AlertCircle, XCircle, AlertTriangle, Info } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Alert, AlertDescription, AlertTitle } from "../../components/ui/alert";
+import { Button } from "../../components/ui/button";
+import { cn } from "../../lib/utils";
 
 interface ErrorMessageProps {
   title?: string;
