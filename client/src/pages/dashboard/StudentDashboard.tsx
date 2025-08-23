@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { Calendar, BookOpen, Clock, TrendingUp } from "lucide-react";
 import Navbar from "../../components/layout/Navbar";
 import Sidebar from "../../components/layout/Sidebar";
@@ -6,37 +5,41 @@ import StatsCard from "../../components/dashboard/StatsCard";
 import ScheduleCard from "../../components/dashboard/ScheduleCard";
 import RecentActivity from "../../components/dashboard/RecentActivity";
 import { useAuth } from "../../hooks/useAuth";
-import { coursesAPI, attendanceAPI, assignmentsAPI, submissionsAPI } from "../../lib/api";
+import { coursesAPI, attendanceAPI, submissionsAPI } from "../../lib/api";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
-import ErrorMessage from "../../components/common/ErrorMessage";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Progress } from "../../components/ui/progress";
 import { Badge } from "../../components/ui/badge";
+import { useEffect, useState } from "react";
 
 export default function StudentDashboard() {
   const { user } = useAuth();
 
-  // Fetch student courses
-  const { data: courses = [], isLoading: coursesLoading } = useQuery({
-    queryKey: ['/api/students', user?.id, 'courses'],
-    enabled: !!user?.id,
-  });
+  const [courses, setCourses] = useState<any[]>([]);
+  const [attendance, setAttendance] = useState<any[]>([]);
+  const [submissions, setSubmissions] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Fetch attendance data
-  const { data: attendance = [], isLoading: attendanceLoading } = useQuery({
-    queryKey: ['/api/attendance/student', user?.id],
-    enabled: !!user?.id,
-  });
+  // Load data directly from localStorage APIs
+  useEffect(() => {
+    if (!user?.id) return;
+const loadData = async () => {
+    const allCourses = await coursesAPI.getAllCourses();
+    setCourses(allCourses.filter(c => c.students.includes(user.id)));
 
-  // Fetch submissions
-  const { data: submissions = [], isLoading: submissionsLoading } = useQuery({
-    queryKey: ['/api/submissions/student', user?.id],
-    enabled: !!user?.id,
-  });
+    const allAttendance = await attendanceAPI.getStudentAttendance(user.id);
+    setAttendance(allAttendance.filter(a => a.studentId === user.id));
 
-  const isLoading = coursesLoading || attendanceLoading || submissionsLoading;
+    const allSubmissions = await submissionsAPI.getStudentSubmissions(user.id);
+    setSubmissions(allSubmissions.filter(s => s.studentId === user.id));
 
-  if (isLoading) {
+    setLoading(false);
+  };
+
+  loadData();
+  }, [user]);
+
+  if (loading) {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
@@ -50,16 +53,25 @@ export default function StudentDashboard() {
     );
   }
 
-  // Calculate stats
+  // ✅ Stats Calculations
   const totalCourses = courses.length;
   const totalAttendance = attendance.length;
-  const presentAttendance = attendance.filter(a => a.status === 'present').length;
-  const attendanceRate = totalAttendance > 0 ? Math.round((presentAttendance / totalAttendance) * 100) : 0;
-  const gradedSubmissions = submissions.filter(s => s.status === 'graded');
-  const averageGrade = gradedSubmissions.length > 0 
-    ? Math.round(gradedSubmissions.reduce((sum, s) => sum + (s.score || 0), 0) / gradedSubmissions.length)
-    : 0;
-  const pendingAssignments = submissions.filter(s => s.status === 'submitted' || s.status === 'draft').length;
+  const presentAttendance = attendance.filter(a => a.status === "present").length;
+  const attendanceRate =
+    totalAttendance > 0 ? Math.round((presentAttendance / totalAttendance) * 100) : 0;
+
+  const gradedSubmissions = submissions.filter(s => s.status === "graded");
+  const averageGrade =
+    gradedSubmissions.length > 0
+      ? Math.round(
+          gradedSubmissions.reduce((sum, s) => sum + (s.score || 0), 0) /
+            gradedSubmissions.length
+        )
+      : 0;
+
+  const pendingAssignments = submissions.filter(
+    s => s.status === "submitted" || s.status === "draft"
+  ).length;
 
   const stats = [
     {
@@ -104,7 +116,10 @@ export default function StudentDashboard() {
         <main className="flex-1 p-6">
           {/* Dashboard Header */}
           <div className="mb-8">
-            <h2 className="text-3xl font-bold text-foreground" data-testid="dashboard-title">
+            <h2
+              className="text-3xl font-bold text-foreground"
+              data-testid="dashboard-title"
+            >
               Welcome back, {user?.firstName}!
             </h2>
             <p className="text-muted-foreground mt-2">
@@ -129,7 +144,7 @@ export default function StudentDashboard() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-            {/* Schedule Card */}
+            {/* Schedule */}
             <div className="lg:col-span-2">
               <ScheduleCard userRole="student" />
             </div>
@@ -148,16 +163,29 @@ export default function StudentDashboard() {
                     No courses enrolled yet.
                   </p>
                 ) : (
-                  courses.slice(0, 4).map((course) => {
-                    // Calculate progress based on submissions for this course
-                    const courseSubmissions = submissions.filter(s => s.assignmentId); // This would need course association
-                    const progress = Math.floor(Math.random() * 100); // Placeholder calculation
-                    
+                  courses.slice(0, 4).map(course => {
+                    const courseSubmissions = submissions.filter(
+                      s => s.courseId === course.id
+                    );
+                    const graded = courseSubmissions.filter(s => s.status === "graded");
+                    const progress =
+                      courseSubmissions.length > 0
+                        ? Math.round(
+                            (graded.length / courseSubmissions.length) * 100
+                          )
+                        : 0;
+
                     return (
-                      <div key={course.id} className="space-y-2" data-testid={`course-progress-${course.id}`}>
+                      <div
+                        key={course.id}
+                        className="space-y-2"
+                        data-testid={`course-progress-${course.id}`}
+                      >
                         <div className="flex items-center justify-between">
                           <span className="text-sm font-medium">{course.name}</span>
-                          <span className="text-sm text-muted-foreground">{progress}%</span>
+                          <span className="text-sm text-muted-foreground">
+                            {progress}%
+                          </span>
                         </div>
                         <Progress value={progress} className="h-2" />
                       </div>
@@ -172,7 +200,7 @@ export default function StudentDashboard() {
             {/* Recent Activity */}
             <RecentActivity userRole="student" />
 
-            {/* Upcoming Deadlines */}
+            {/* Deadlines */}
             <Card className="dashboard-card">
               <CardHeader>
                 <CardTitle>Upcoming Deadlines</CardTitle>
@@ -185,16 +213,34 @@ export default function StudentDashboard() {
                 ) : (
                   <div className="space-y-4">
                     {submissions
-                      .filter(s => s.status === 'submitted' || s.status === 'draft')
+                      .filter(
+                        s => s.status === "submitted" || s.status === "draft"
+                      )
                       .slice(0, 3)
                       .map((submission, index) => (
-                        <div key={submission.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg" data-testid={`deadline-${index}`}>
+                        <div
+                          key={submission.id}
+                          className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
+                          data-testid={`deadline-${index}`}
+                        >
                           <div>
-                            <h4 className="text-sm font-medium">Assignment {submission.id.slice(-4)}</h4>
-                            <p className="text-xs text-muted-foreground">Status: {submission.status}</p>
+                            <h4 className="text-sm font-medium">
+                              Assignment {submission.id.slice(-4)}
+                            </h4>
+                            <p className="text-xs text-muted-foreground">
+                              Status: {submission.status}
+                            </p>
                           </div>
-                          <Badge variant={submission.status === 'draft' ? 'destructive' : 'warning'}>
-                            {submission.status === 'draft' ? 'Draft' : 'Submitted'}
+                          <Badge
+                            variant={
+                              submission.status === "draft"
+                                ? "destructive"
+                                : "secondary"
+                            }
+                          >
+                            {submission.status === "draft"
+                              ? "Draft"
+                              : "Submitted"}
                           </Badge>
                         </div>
                       ))}

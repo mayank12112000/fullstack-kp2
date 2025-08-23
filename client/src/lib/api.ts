@@ -1,4 +1,3 @@
-import { apiRequest } from './queryClient';
 import type {
   User,
   Course,
@@ -89,31 +88,84 @@ export const usersAPI = {
 // ------------------- Courses -------------------
 const COURSES_KEY = "fake_courses";
 
+// export const coursesAPI = {
+//   getAllCourses: async (): Promise<Course[]> => load<Course>(COURSES_KEY),
+//   getCourse: async (id: string): Promise<Course> => {
+//     const courses = load<Course>(COURSES_KEY);
+//     const course = courses.find((c) => c.id === id);
+//     if (!course) throw new Error("Course not found");
+//     return course;
+//   },
+//   createCourse: async (course: InsertCourse): Promise<Course> => {
+//     const courses = load<Course>(COURSES_KEY);
+//     const newCourse: Course = { ...course, id: genId(), createdAt: new Date().toISOString() };
+//     courses.push(newCourse);
+//     save(COURSES_KEY, courses);
+//     return newCourse;
+//   },
+//   getCoursesByTeacher: async (teacherId: string): Promise<Course[]> => {
+//     const courses = load<Course>(COURSES_KEY);
+//     return courses.filter((c) => c.teacherId === teacherId);
+//   },
+//   getCourseStudents: async (_courseId: string): Promise<User[]> => {
+//     // no real enrollment logic yet, return all students
+//     return usersAPI.getUsersByRole("student");
+//   },
+//   getStudentCourses: async (_studentId: string): Promise<Course[]> => {
+//     return load<Course>(COURSES_KEY); // no enrollment logic yet
+//   },
+// };
+import studentData from "../data/student.json";
+
+function fakeDelay<T>(data: T, delay = 500): Promise<T> {
+  return new Promise((resolve) => setTimeout(() => resolve(data), delay));
+}
+
+// ------------------- Courses (offline, in-memory) -------------------
 export const coursesAPI = {
-  getAllCourses: async (): Promise<Course[]> => load<Course>(COURSES_KEY),
-  getCourse: async (id: string): Promise<Course> => {
-    const courses = load<Course>(COURSES_KEY);
-    const course = courses.find((c) => c.id === id);
+  getAllCourses: () => fakeDelay(studentData.courses),
+  getCourse: (id: string) => {
+    const course = studentData.courses.find(c => c.id === id);
     if (!course) throw new Error("Course not found");
-    return course;
+    return fakeDelay(course);
   },
-  createCourse: async (course: InsertCourse): Promise<Course> => {
-    const courses = load<Course>(COURSES_KEY);
-    const newCourse: Course = { ...course, id: genId(), createdAt: new Date().toISOString() };
-    courses.push(newCourse);
-    save(COURSES_KEY, courses);
-    return newCourse;
+  getStudentCourses: (studentId: string) => {
+    // For now, all courses from student.json
+    return fakeDelay(studentData.courses);
   },
-  getCoursesByTeacher: async (teacherId: string): Promise<Course[]> => {
-    const courses = load<Course>(COURSES_KEY);
-    return courses.filter((c) => c.teacherId === teacherId);
+  getCoursesByTeacher: (teacherId: string) => {
+    return fakeDelay(studentData.courses.filter(c => c.teacherId === teacherId));
   },
-  getCourseStudents: async (_courseId: string): Promise<User[]> => {
-    // no real enrollment logic yet, return all students
-    return usersAPI.getUsersByRole("student");
+};
+
+// ------------------- Attendance (offline) -------------------
+export const attendanceAPI = {
+  getStudentAttendance: (studentId: string) =>
+    fakeDelay(studentData.attendance),
+};
+
+// ------------------- Submissions (offline) -------------------
+
+export const submissionsAPI = {
+  // Get submissions for a specific student
+  getStudentSubmissions: async (studentId: string) => {
+    const submissions = studentData.submissions || [];
+    return fakeDelay(submissions.filter((s: any) => s.studentId === studentId));
   },
-  getStudentCourses: async (_studentId: string): Promise<Course[]> => {
-    return load<Course>(COURSES_KEY); // no enrollment logic yet
+
+  // Get submissions for a specific course
+  getSubmissionsByCourse: async (courseId: string) => {
+    const submissions = studentData.submissions || [];
+    return fakeDelay(submissions.filter((s: any) => s.courseId === courseId));
+  },
+
+  // (Optional) Get all submissions by teacher across all their courses
+  getSubmissionsByTeacher: async (teacherId: string) => {
+    const submissions = studentData.submissions || [];
+    const courses = studentData.courses?.filter((c: any) => c.teacherId === teacherId) || [];
+    const courseIds = courses.map((c: any) => c.id);
+
+    return fakeDelay(submissions.filter((s: any) => courseIds.includes(s.courseId)));
   },
 };
 
@@ -139,21 +191,21 @@ export const schedulesAPI = {
 // ------------------- Attendance -------------------
 const ATTENDANCE_KEY = "fake_attendance";
 
-export const attendanceAPI = {
-  markAttendance: async (attendance: InsertAttendance): Promise<Attendance> => {
-    const list = load<Attendance>(ATTENDANCE_KEY);
-    const newA: Attendance = { ...attendance, id: genId(), markedAt: new Date().toISOString() };
-    list.push(newA);
-    save(ATTENDANCE_KEY, list);
-    return newA;
-  },
-  getAttendanceByStudent: async (studentId: string): Promise<Attendance[]> => {
-    return load<Attendance>(ATTENDANCE_KEY).filter((a) => a.studentId === studentId);
-  },
-  getAttendanceByCourse: async (courseId: string): Promise<Attendance[]> => {
-    return load<Attendance>(ATTENDANCE_KEY).filter((a) => a.courseId === courseId);
-  },
-};
+// export const attendanceAPI = {
+//   markAttendance: async (attendance: InsertAttendance): Promise<Attendance> => {
+//     const list = load<Attendance>(ATTENDANCE_KEY);
+//     const newA: Attendance = { ...attendance, id: genId(), markedAt: new Date().toISOString() };
+//     list.push(newA);
+//     save(ATTENDANCE_KEY, list);
+//     return newA;
+//   },
+//   getAttendanceByStudent: async (studentId: string): Promise<Attendance[]> => {
+//     return load<Attendance>(ATTENDANCE_KEY).filter((a) => a.studentId === studentId);
+//   },
+//   getAttendanceByCourse: async (courseId: string): Promise<Attendance[]> => {
+//     return load<Attendance>(ATTENDANCE_KEY).filter((a) => a.courseId === courseId);
+//   },
+// };
 
 // ------------------- Assignments -------------------
 const ASSIGNMENTS_KEY = "fake_assignments";
@@ -180,36 +232,36 @@ export const assignmentsAPI = {
 // ------------------- Submissions -------------------
 const SUBMISSIONS_KEY = "fake_submissions";
 
-export const submissionsAPI = {
-  getSubmissionsByAssignment: async (assignmentId: string): Promise<Submission[]> =>
-    load<Submission>(SUBMISSIONS_KEY).filter((s) => s.assignmentId === assignmentId),
-  getSubmissionsByStudent: async (studentId: string): Promise<Submission[]> =>
-    load<Submission>(SUBMISSIONS_KEY).filter((s) => s.studentId === studentId),
-  createSubmission: async (submission: InsertSubmission): Promise<Submission> => {
-    const list = load<Submission>(SUBMISSIONS_KEY);
-    const newS: Submission = { ...submission, id: genId(), submittedAt: new Date().toISOString() };
-    list.push(newS);
-    save(SUBMISSIONS_KEY, list);
-    return newS;
-  },
-  gradeSubmission: async (
-    id: string,
-    score: number,
-    feedback: string,
-    gradedBy: string
-  ): Promise<Submission> => {
-    const list = load<Submission>(SUBMISSIONS_KEY);
-    const sub = list.find((s) => s.id === id);
-    if (!sub) throw new Error("Submission not found");
-    sub.score = score;
-    sub.feedback = feedback;
-    sub.status = "graded";
-    sub.gradedBy = gradedBy;
-    sub.gradedAt = new Date().toISOString();
-    save(SUBMISSIONS_KEY, list);
-    return sub;
-  },
-};
+// export const submissionsAPI = {
+//   getSubmissionsByAssignment: async (assignmentId: string): Promise<Submission[]> =>
+//     load<Submission>(SUBMISSIONS_KEY).filter((s) => s.assignmentId === assignmentId),
+//   getSubmissionsByStudent: async (studentId: string): Promise<Submission[]> =>
+//     load<Submission>(SUBMISSIONS_KEY).filter((s) => s.studentId === studentId),
+//   createSubmission: async (submission: InsertSubmission): Promise<Submission> => {
+//     const list = load<Submission>(SUBMISSIONS_KEY);
+//     const newS: Submission = { ...submission, id: genId(), submittedAt: new Date().toISOString() };
+//     list.push(newS);
+//     save(SUBMISSIONS_KEY, list);
+//     return newS;
+//   },
+//   gradeSubmission: async (
+//     id: string,
+//     score: number,
+//     feedback: string,
+//     gradedBy: string
+//   ): Promise<Submission> => {
+//     const list = load<Submission>(SUBMISSIONS_KEY);
+//     const sub = list.find((s) => s.id === id);
+//     if (!sub) throw new Error("Submission not found");
+//     sub.score = score;
+//     sub.feedback = feedback;
+//     sub.status = "graded";
+//     sub.gradedBy = gradedBy;
+//     sub.gradedAt = new Date().toISOString();
+//     save(SUBMISSIONS_KEY, list);
+//     return sub;
+//   },
+// };
 
 // ------------------- Forums -------------------
 const FORUMS_KEY = "fake_forums";
@@ -289,3 +341,4 @@ export const institutionsAPI = {
     return newI;
   },
 };
+

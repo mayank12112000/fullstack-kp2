@@ -1,0 +1,97 @@
+{
+  "users": [
+    {
+      "id": "s1",
+      "username": "john.student",
+      "email": "john.student@example.com",
+      "firstName": "John",
+      "lastName": "Doe",
+      "role": "student",
+      "isActive": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "t1",
+      "username": "alice.teacher",
+      "email": "alice.teacher@example.com",
+      "firstName": "Alice",
+      "lastName": "Smith",
+      "role": "teacher",
+      "isActive": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "a1",
+      "username": "admin",
+      "email": "admin@example.com",
+      "firstName": "Super",
+      "lastName": "Admin",
+      "role": "admin",
+      "isActive": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z"
+    }
+  ],
+  "courses": [
+    {
+      "id": "c1",
+      "name": "Math 101",
+      "code": "MATH101",
+      "gradeLevel": "10",
+      "semester": "Fall 2025",
+      "credits": 3,
+      "teacherId": "t1",
+      "institutionId": "inst1",
+      "isActive": true,
+      "createdAt": "2025-01-01T00:00:00Z",
+      "updatedAt": "2025-02-01T00:00:00Z",
+      "students": ["s1"]
+    },
+    {
+      "id": "c2",
+      "name": "Science 101",
+      "code": "SCI101",
+      "gradeLevel": "10",
+      "semester": "Fall 2025",
+      "credits": 4,
+      "teacherId": "t1",
+      "institutionId": "inst1",
+      "isActive": false,
+      "createdAt": "2025-01-10T00:00:00Z",
+      "updatedAt": "2025-02-05T00:00:00Z",
+      "students": ["s1"]
+    }
+  ],
+  "attendance": [
+    {
+      "id": "att1",
+      "studentId": "s1",
+      "courseId": "c1",
+      "status": "present",
+      "markedAt": "2024-01-10T08:00:00.000Z"
+    },
+    {
+      "id": "att2",
+      "studentId": "s1",
+      "courseId": "c2",
+      "status": "absent",
+      "markedAt": "2024-01-11T08:00:00.000Z"
+    }
+  ],
+  "submissions": [
+    {
+      "id": "sub1",
+      "studentId": "s1",
+      "assignmentId": "a1",
+      "courseId": "c1",
+      "status": "submitted",
+      "submittedAt": "2024-01-12T09:00:00.000Z",
+      "score": 95,
+      "feedback": "Excellent work",
+      "gradedBy": "t1",
+      "gradedAt": "2024-01-13T10:00:00.000Z"
+    }
+  ]
+}

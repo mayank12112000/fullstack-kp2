@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { Users, BookOpen, Building, TrendingUp } from "lucide-react";
 import Navbar from "../../components/layout/Navbar";
 import Sidebar from "../../components/layout/Sidebar";
@@ -6,36 +5,37 @@ import StatsCard from "../../components/dashboard/StatsCard";
 import PerformanceChart from "../../components/dashboard/PerformanceChart";
 import RecentActivity from "../../components/dashboard/RecentActivity";
 import { useAuth } from "../../hooks/useAuth";
-import { usersAPI, coursesAPI, institutionsAPI } from "../../lib/api";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { Link } from "wouter";
 
+// ✅ Mock offline data
+const mockTeachers = [
+  { id: "t1", firstName: "John", lastName: "Doe", email: "john@school.com", role: "teacher", createdAt: "2024-08-01" },
+  { id: "t2", firstName: "Sarah", lastName: "Lee", email: "sarah@school.com", role: "teacher", createdAt: "2024-08-10" },
+];
+
+const mockStudents = [
+  { id: "s1", firstName: "Alice", lastName: "Johnson", email: "alice@student.com", role: "student", createdAt: "2024-08-05" },
+  { id: "s2", firstName: "Bob", lastName: "Smith", email: "bob@student.com", role: "student", createdAt: "2024-08-12" },
+  { id: "s3", firstName: "Charlie", lastName: "Brown", email: "charlie@student.com", role: "student", createdAt: "2024-08-15" },
+];
+
+const mockCourses = [
+  { id: "c1", name: "Mathematics", code: "MATH101", gradeLevel: "Grade 9", isActive: true },
+  { id: "c2", name: "Physics", code: "PHY201", gradeLevel: "Grade 10", isActive: true },
+  { id: "c3", name: "Chemistry", code: "CHEM301", gradeLevel: "Grade 11", isActive: false },
+];
+
+const mockInstitutions = [
+  { id: "i1", name: "Springfield High School" },
+  { id: "i2", name: "Riverdale Academy" },
+];
+
 export default function AdminDashboard() {
-  const { user } = useAuth();
-
-  // Fetch all users
-  const { data: teachers = [], isLoading: teachersLoading } = useQuery({
-    queryKey: ['/api/users/role/teacher'],
-  });
-
-  const { data: students = [], isLoading: studentsLoading } = useQuery({
-    queryKey: ['/api/users/role/student'],
-  });
-
-  // Fetch all courses
-  const { data: courses = [], isLoading: coursesLoading } = useQuery({
-    queryKey: ['/api/courses'],
-  });
-
-  // Fetch institutions
-  const { data: institutions = [], isLoading: institutionsLoading } = useQuery({
-    queryKey: ['/api/institutions'],
-  });
-
-  const isLoading = teachersLoading || studentsLoading || coursesLoading || institutionsLoading;
+  const { user, isLoading } = useAuth();
 
   if (isLoading) {
     return (
@@ -51,10 +51,16 @@ export default function AdminDashboard() {
     );
   }
 
+  // Replace API data with mock data
+  const teachers = mockTeachers;
+  const students = mockStudents;
+  const courses = mockCourses;
+  const institutions = mockInstitutions;
+
   const totalUsers = teachers.length + students.length;
   const activeCourses = courses.filter(course => course.isActive).length;
   const totalInstitutions = institutions.length;
-  const growthRate = 12.5; // This would be calculated from actual data
+  const growthRate = 12.5; // Dummy growth rate
 
   const stats = [
     {
@@ -95,9 +101,7 @@ export default function AdminDashboard() {
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
     .slice(0, 5);
 
-  const topCourses = courses
-    .sort((a, b) => Math.random() - 0.5) // Random sort for demo
-    .slice(0, 5);
+  const topCourses = courses.slice(0, 5);
 
   return (
     <div className="min-h-screen bg-background">
@@ -151,12 +155,20 @@ export default function AdminDashboard() {
               <CardContent>
                 <div className="space-y-4">
                   {recentRegistrations.map((user) => (
-                    <div key={user.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg" data-testid={`registration-${user.id}`}>
+                    <div
+                      key={user.id}
+                      className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
+                      data-testid={`registration-${user.id}`}
+                    >
                       <div>
-                        <h4 className="text-sm font-medium">{user.firstName} {user.lastName}</h4>
-                        <p className="text-xs text-muted-foreground capitalize">{user.role} • {user.email}</p>
+                        <h4 className="text-sm font-medium">
+                          {user.firstName} {user.lastName}
+                        </h4>
+                        <p className="text-xs text-muted-foreground capitalize">
+                          {user.role} • {user.email}
+                        </p>
                       </div>
-                      <Badge variant={user.role === 'teacher' ? 'default' : 'secondary'}>
+                      <Badge variant={user.role === "teacher" ? "default" : "secondary"}>
                         {user.role}
                       </Badge>
                     </div>
@@ -180,13 +192,19 @@ export default function AdminDashboard() {
               <CardContent>
                 <div className="space-y-4">
                   {topCourses.map((course) => (
-                    <div key={course.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg" data-testid={`course-${course.id}`}>
+                    <div
+                      key={course.id}
+                      className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
+                      data-testid={`course-${course.id}`}
+                    >
                       <div>
                         <h4 className="text-sm font-medium">{course.name}</h4>
-                        <p className="text-xs text-muted-foreground">{course.code} • {course.gradeLevel}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {course.code} • {course.gradeLevel}
+                        </p>
                       </div>
-                      <Badge variant={course.isActive ? 'default' : 'secondary'}>
-                        {course.isActive ? 'Active' : 'Inactive'}
+                      <Badge variant={course.isActive ? "default" : "secondary"}>
+                        {course.isActive ? "Active" : "Inactive"}
                       </Badge>
                     </div>
                   ))}
