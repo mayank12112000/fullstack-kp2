@@ -16,6 +16,7 @@ export default defineConfig({
         ]
       : []),
   ],
+    base: "/", // ✅ important for Netlify
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "client", "src"),

@@ -20,7 +20,7 @@ export default function AnalyticsPage() {
   const [selectedCourse, setSelectedCourse] = useState<string>("all");
 
   // Fetch user's courses
-  const { data: courses = [], isLoading: coursesLoading } = useQuery({
+  const { data: courses = [], isLoading: coursesLoading } = useQuery<Array<{ id: string; name: string }>>({
     queryKey: user?.role === 'teacher' 
       ? ['/api/courses/teacher', user.id]
       : ['/api/courses'],
@@ -75,7 +75,7 @@ export default function AnalyticsPage() {
 
   const isLoading = coursesLoading || analyticsLoading;
 
-  if (!user || !['teacher', 'admin', 'institute_admin'].includes(user.role)) {
+  if (!user || !['teacher', 'admin', 'institute_admin'].includes(user.role || "")) {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
