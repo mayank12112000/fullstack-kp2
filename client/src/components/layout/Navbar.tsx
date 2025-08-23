@@ -43,7 +43,7 @@ export default function Navbar({ title = "EduPlatform" }: NavbarProps) {
   };
 
   const navItems = [
-    { path: "/dashboard", label: "Dashboard" },
+    { path: `/dashboard/${user?.role ?? "guest"}`, label: "Dashboard" },
     { path: "/courses", label: "Courses" },
     { path: "/schedule", label: "Schedule" },
     { path: "/analytics", label: "Analytics" },
@@ -76,14 +76,18 @@ export default function Navbar({ title = "EduPlatform" }: NavbarProps) {
                   {roleBasedItems.map((item) => {
                     const isActive = location.startsWith(item.path);
                     return (
-                      <Link
-                        key={item.path}
-                        href={item.path}
-                        className={`nav-link ${isActive ? "nav-link-active" : ""}`}
-                        data-testid={`nav-${item.label.toLowerCase()}`}
-                      >
-                        {item.label}
-                      </Link>
+                     <Link
+                      key={item.path}
+                      href={item.path}
+                      className={`px-3 py-2 rounded-md text-sm font-medium transition-colors
+                        ${isActive
+                          ? "bg-primary text-primary-foreground dark:bg-primary/80 dark:text-white"
+                          : "text-muted-foreground hover:text-foreground hover:bg-accent dark:hover:bg-accent/30"
+                        }`}
+                      data-testid={`nav-${item.label.toLowerCase()}`}
+                    >
+                      {item.label}
+                    </Link>
                     );
                   })}
                 </div>
