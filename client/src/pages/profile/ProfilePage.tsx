@@ -209,7 +209,7 @@ export default function ProfilePage() {
                 <h3 className="text-xl font-semibold text-foreground">
                   {user.firstName} {user.lastName}
                 </h3>
-                <p className="text-muted-foreground capitalize">{user.role.replace('_', ' ')}</p>
+                <p className="text-muted-foreground capitalize">{(user.role ?? '').replace('_', ' ')}</p>
                 <Badge variant="outline" className="mt-2">
                   {user.isActive ? 'Active' : 'Inactive'}
                 </Badge>
@@ -396,7 +396,7 @@ export default function ProfilePage() {
                       <div>
                         <p className="text-sm text-muted-foreground">Role</p>
                         <Badge variant="outline" className="capitalize">
-                          {user.role.replace('_', ' ')}
+                          {(user.role ?? '').replace('_', ' ')}
                         </Badge>
                       </div>
                     </div>

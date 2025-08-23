@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 // Local dummy types instead of importing from @shared/schema
 export interface User {
+  createdAt: string | number | Date;
+  lastName: any;
+  firstName: any;
   id: string;
   username: string;
   email: string;
