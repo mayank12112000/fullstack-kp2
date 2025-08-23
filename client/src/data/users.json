@@ -1,0 +1,38 @@
+[
+  {
+    "id": "1",
+    "username": "teacher",
+    "email": "sarah.johnson@example.com",
+    "password": "teacher",
+    "firstName": "Sarah",
+    "lastName": "Johnson",
+    "role": "teacher",
+    "avatar": null,
+    "isActive": true,
+    "createdAt": "2024-01-01T10:00:00Z"
+  },
+  {
+    "id": "2",
+    "username": "student",
+    "email": "john.doe@example.com",
+    "password": "student",
+    "firstName": "John",
+    "lastName": "Doe",
+    "role": "student",
+    "avatar": null,
+    "isActive": true,
+    "createdAt": "2024-01-02T11:00:00Z"
+  },
+  {
+    "id": "3",
+    "username": "admin",
+    "email": "admin@example.com",
+    "password": "admin",
+    "firstName": "System",
+    "lastName": "Admin",
+    "role": "admin",
+    "avatar": null,
+    "isActive": true,
+    "createdAt": "2024-01-03T12:00:00Z"
+  }
+]

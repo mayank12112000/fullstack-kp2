@@ -24,218 +24,268 @@ import type {
   InsertCourseMaterial,
 } from '../shared/schema2';
 
-// Auth API
+
+// ------------------- Helpers -------------------
+function load<T>(key: string): T[] {
+  const data = localStorage.getItem(key);
+  return data ? JSON.parse(data) : [];
+}
+function save<T>(key: string, data: T[]) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+function genId() {
+  return Date.now().toString() + Math.random().toString(36).substring(2, 6);
+}
+
+// ------------------- Auth -------------------
+const USERS_KEY = "fake_users";
+
 export const authAPI = {
   login: async (credentials: LoginCredentials): Promise<{ user: User }> => {
-    const response = await apiRequest('POST', '/api/auth/login', credentials);
-    return await response.json();
+    const users = load<User>(USERS_KEY);
+    const user = users.find(
+      (u) => u.username === credentials.username && u.password === credentials.password
+    );
+    if (!user) throw new Error("Invalid credentials");
+    return { user };
   },
 
   register: async (data: RegisterData): Promise<{ user: User }> => {
-    const response = await apiRequest('POST', '/api/auth/register', data);
-    return await response.json();
+    const users = load<User>(USERS_KEY);
+    if (users.some((u) => u.username === data.username)) {
+      throw new Error("Username already exists");
+    }
+    const newUser: User = {
+      id: genId(),
+      username: data.username,
+      email: data.email,
+      password: data.password,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      role: data.role || "student",
+      isActive: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    users.push(newUser);
+    save(USERS_KEY, users);
+    return { user: newUser };
   },
 };
 
-// Users API
 export const usersAPI = {
   getUser: async (id: string): Promise<User> => {
-    const response = await apiRequest('GET', `/api/users/${id}`);
-    return await response.json();
+    const users = load<User>(USERS_KEY);
+    const user = users.find((u) => u.id === id);
+    if (!user) throw new Error("User not found");
+    return user;
   },
-
   getUsersByRole: async (role: string): Promise<User[]> => {
-    const response = await apiRequest('GET', `/api/users/role/${role}`);
-    return await response.json();
+    const users = load<User>(USERS_KEY);
+    return users.filter((u) => u.role === role);
   },
 };
 
-// Courses API
+// ------------------- Courses -------------------
+const COURSES_KEY = "fake_courses";
+
 export const coursesAPI = {
-  getAllCourses: async (): Promise<Course[]> => {
-    const response = await apiRequest('GET', '/api/courses');
-    return await response.json();
-  },
-
+  getAllCourses: async (): Promise<Course[]> => load<Course>(COURSES_KEY),
   getCourse: async (id: string): Promise<Course> => {
-    const response = await apiRequest('GET', `/api/courses/${id}`);
-    return await response.json();
+    const courses = load<Course>(COURSES_KEY);
+    const course = courses.find((c) => c.id === id);
+    if (!course) throw new Error("Course not found");
+    return course;
   },
-
   createCourse: async (course: InsertCourse): Promise<Course> => {
-    const response = await apiRequest('POST', '/api/courses', course);
-    return await response.json();
+    const courses = load<Course>(COURSES_KEY);
+    const newCourse: Course = { ...course, id: genId(), createdAt: new Date().toISOString() };
+    courses.push(newCourse);
+    save(COURSES_KEY, courses);
+    return newCourse;
   },
-
   getCoursesByTeacher: async (teacherId: string): Promise<Course[]> => {
-    const response = await apiRequest('GET', `/api/courses/teacher/${teacherId}`);
-    return await response.json();
+    const courses = load<Course>(COURSES_KEY);
+    return courses.filter((c) => c.teacherId === teacherId);
   },
-
-  getCourseStudents: async (courseId: string): Promise<User[]> => {
-    const response = await apiRequest('GET', `/api/courses/${courseId}/students`);
-    return await response.json();
+  getCourseStudents: async (_courseId: string): Promise<User[]> => {
+    // no real enrollment logic yet, return all students
+    return usersAPI.getUsersByRole("student");
   },
-
-  getStudentCourses: async (studentId: string): Promise<Course[]> => {
-    const response = await apiRequest('GET', `/api/students/${studentId}/courses`);
-    return await response.json();
+  getStudentCourses: async (_studentId: string): Promise<Course[]> => {
+    return load<Course>(COURSES_KEY); // no enrollment logic yet
   },
 };
 
-// Schedules API
+// ------------------- Schedules -------------------
+const SCHEDULES_KEY = "fake_schedules";
+
 export const schedulesAPI = {
   getSchedulesByCourse: async (courseId: string): Promise<Schedule[]> => {
-    const response = await apiRequest('GET', `/api/schedules/course/${courseId}`);
-    return await response.json();
+    return load<Schedule>(SCHEDULES_KEY).filter((s) => s.courseId === courseId);
   },
-
   getSchedulesByDay: async (dayOfWeek: string): Promise<Schedule[]> => {
-    const response = await apiRequest('GET', `/api/schedules/day/${dayOfWeek}`);
-    return await response.json();
+    return load<Schedule>(SCHEDULES_KEY).filter((s) => s.dayOfWeek === dayOfWeek);
   },
-
   createSchedule: async (schedule: InsertSchedule): Promise<Schedule> => {
-    const response = await apiRequest('POST', '/api/schedules', schedule);
-    return await response.json();
+    const schedules = load<Schedule>(SCHEDULES_KEY);
+    const newSchedule: Schedule = { ...schedule, id: genId() };
+    schedules.push(newSchedule);
+    save(SCHEDULES_KEY, schedules);
+    return newSchedule;
   },
 };
 
-// Attendance API
+// ------------------- Attendance -------------------
+const ATTENDANCE_KEY = "fake_attendance";
+
 export const attendanceAPI = {
   markAttendance: async (attendance: InsertAttendance): Promise<Attendance> => {
-    const response = await apiRequest('POST', '/api/attendance', attendance);
-    return await response.json();
+    const list = load<Attendance>(ATTENDANCE_KEY);
+    const newA: Attendance = { ...attendance, id: genId(), markedAt: new Date().toISOString() };
+    list.push(newA);
+    save(ATTENDANCE_KEY, list);
+    return newA;
   },
-
-  getAttendanceByStudent: async (studentId: string, courseId?: string): Promise<Attendance[]> => {
-    const url = courseId 
-      ? `/api/attendance/student/${studentId}?courseId=${courseId}`
-      : `/api/attendance/student/${studentId}`;
-    const response = await apiRequest('GET', url);
-    return await response.json();
+  getAttendanceByStudent: async (studentId: string): Promise<Attendance[]> => {
+    return load<Attendance>(ATTENDANCE_KEY).filter((a) => a.studentId === studentId);
   },
-
-  getAttendanceByCourse: async (courseId: string, date?: string): Promise<Attendance[]> => {
-    const url = date 
-      ? `/api/attendance/course/${courseId}?date=${date}`
-      : `/api/attendance/course/${courseId}`;
-    const response = await apiRequest('GET', url);
-    return await response.json();
+  getAttendanceByCourse: async (courseId: string): Promise<Attendance[]> => {
+    return load<Attendance>(ATTENDANCE_KEY).filter((a) => a.courseId === courseId);
   },
 };
 
-// Assignments API
+// ------------------- Assignments -------------------
+const ASSIGNMENTS_KEY = "fake_assignments";
+
 export const assignmentsAPI = {
   getAssignmentsByCourse: async (courseId: string): Promise<Assignment[]> => {
-    const response = await apiRequest('GET', `/api/assignments/course/${courseId}`);
-    return await response.json();
+    return load<Assignment>(ASSIGNMENTS_KEY).filter((a) => a.courseId === courseId);
   },
-
   getAssignment: async (id: string): Promise<Assignment> => {
-    const response = await apiRequest('GET', `/api/assignments/${id}`);
-    return await response.json();
+    const list = load<Assignment>(ASSIGNMENTS_KEY);
+    const a = list.find((x) => x.id === id);
+    if (!a) throw new Error("Assignment not found");
+    return a;
   },
-
   createAssignment: async (assignment: InsertAssignment): Promise<Assignment> => {
-    const response = await apiRequest('POST', '/api/assignments', assignment);
-    return await response.json();
+    const list = load<Assignment>(ASSIGNMENTS_KEY);
+    const newA: Assignment = { ...assignment, id: genId(), createdAt: new Date().toISOString() };
+    list.push(newA);
+    save(ASSIGNMENTS_KEY, list);
+    return newA;
   },
 };
 
-// Submissions API
+// ------------------- Submissions -------------------
+const SUBMISSIONS_KEY = "fake_submissions";
+
 export const submissionsAPI = {
-  getSubmissionsByAssignment: async (assignmentId: string): Promise<Submission[]> => {
-    const response = await apiRequest('GET', `/api/submissions/assignment/${assignmentId}`);
-    return await response.json();
-  },
-
-  getSubmissionsByStudent: async (studentId: string): Promise<Submission[]> => {
-    const response = await apiRequest('GET', `/api/submissions/student/${studentId}`);
-    return await response.json();
-  },
-
+  getSubmissionsByAssignment: async (assignmentId: string): Promise<Submission[]> =>
+    load<Submission>(SUBMISSIONS_KEY).filter((s) => s.assignmentId === assignmentId),
+  getSubmissionsByStudent: async (studentId: string): Promise<Submission[]> =>
+    load<Submission>(SUBMISSIONS_KEY).filter((s) => s.studentId === studentId),
   createSubmission: async (submission: InsertSubmission): Promise<Submission> => {
-    const response = await apiRequest('POST', '/api/submissions', submission);
-    return await response.json();
+    const list = load<Submission>(SUBMISSIONS_KEY);
+    const newS: Submission = { ...submission, id: genId(), submittedAt: new Date().toISOString() };
+    list.push(newS);
+    save(SUBMISSIONS_KEY, list);
+    return newS;
   },
-
-  gradeSubmission: async (id: string, score: number, feedback: string, gradedBy: string): Promise<Submission> => {
-    const response = await apiRequest('PATCH', `/api/submissions/${id}/grade`, {
-      score,
-      feedback,
-      gradedBy,
-    });
-    return await response.json();
+  gradeSubmission: async (
+    id: string,
+    score: number,
+    feedback: string,
+    gradedBy: string
+  ): Promise<Submission> => {
+    const list = load<Submission>(SUBMISSIONS_KEY);
+    const sub = list.find((s) => s.id === id);
+    if (!sub) throw new Error("Submission not found");
+    sub.score = score;
+    sub.feedback = feedback;
+    sub.status = "graded";
+    sub.gradedBy = gradedBy;
+    sub.gradedAt = new Date().toISOString();
+    save(SUBMISSIONS_KEY, list);
+    return sub;
   },
 };
 
-// Forums API
+// ------------------- Forums -------------------
+const FORUMS_KEY = "fake_forums";
+const POSTS_KEY = "fake_posts";
+
 export const forumsAPI = {
-  getForumsByCourse: async (courseId: string): Promise<Forum[]> => {
-    const response = await apiRequest('GET', `/api/forums/course/${courseId}`);
-    return await response.json();
-  },
-
+  getForumsByCourse: async (courseId: string): Promise<Forum[]> =>
+    load<Forum>(FORUMS_KEY).filter((f) => f.courseId === courseId),
   createForum: async (forum: InsertForum): Promise<Forum> => {
-    const response = await apiRequest('POST', '/api/forums', forum);
-    return await response.json();
+    const list = load<Forum>(FORUMS_KEY);
+    const newF: Forum = { ...forum, id: genId(), createdAt: new Date().toISOString() };
+    list.push(newF);
+    save(FORUMS_KEY, list);
+    return newF;
   },
-
-  getForumPosts: async (forumId: string): Promise<ForumPost[]> => {
-    const response = await apiRequest('GET', `/api/forums/${forumId}/posts`);
-    return await response.json();
-  },
-
+  getForumPosts: async (forumId: string): Promise<ForumPost[]> =>
+    load<ForumPost>(POSTS_KEY).filter((p) => p.forumId === forumId),
   createForumPost: async (post: InsertForumPost): Promise<ForumPost> => {
-    const response = await apiRequest('POST', '/api/forum-posts', post);
-    return await response.json();
+    const list = load<ForumPost>(POSTS_KEY);
+    const newP: ForumPost = { ...post, id: genId(), createdAt: new Date().toISOString() };
+    list.push(newP);
+    save(POSTS_KEY, list);
+    return newP;
   },
 };
 
-// Notifications API
+// ------------------- Notifications -------------------
+const NOTIFS_KEY = "fake_notifications";
+
 export const notificationsAPI = {
-  getUserNotifications: async (userId: string): Promise<Notification[]> => {
-    const response = await apiRequest('GET', `/api/notifications/${userId}`);
-    return await response.json();
-  },
-
+  getUserNotifications: async (userId: string): Promise<Notification[]> =>
+    load<Notification>(NOTIFS_KEY).filter((n) => n.userId === userId),
   createNotification: async (notification: InsertNotification): Promise<Notification> => {
-    const response = await apiRequest('POST', '/api/notifications', notification);
-    return await response.json();
+    const list = load<Notification>(NOTIFS_KEY);
+    const newN: Notification = { ...notification, id: genId(), createdAt: new Date().toISOString() };
+    list.push(newN);
+    save(NOTIFS_KEY, list);
+    return newN;
   },
-
   markNotificationRead: async (id: string): Promise<void> => {
-    await apiRequest('PATCH', `/api/notifications/${id}/read`);
+    const list = load<Notification>(NOTIFS_KEY);
+    const notif = list.find((n) => n.id === id);
+    if (notif) notif.isRead = true;
+    save(NOTIFS_KEY, list);
   },
 };
 
-// Course Materials API
+// ------------------- Course Materials -------------------
+const MATERIALS_KEY = "fake_materials";
+
 export const materialsAPI = {
-  getMaterialsByCourse: async (courseId: string): Promise<CourseMaterial[]> => {
-    const response = await apiRequest('GET', `/api/materials/course/${courseId}`);
-    return await response.json();
-  },
-
+  getMaterialsByCourse: async (courseId: string): Promise<CourseMaterial[]> =>
+    load<CourseMaterial>(MATERIALS_KEY).filter((m) => m.courseId === courseId),
   createMaterial: async (material: InsertCourseMaterial): Promise<CourseMaterial> => {
-    const response = await apiRequest('POST', '/api/materials', material);
-    return await response.json();
+    const list = load<CourseMaterial>(MATERIALS_KEY);
+    const newM: CourseMaterial = { ...material, id: genId(), uploadedAt: new Date().toISOString() };
+    list.push(newM);
+    save(MATERIALS_KEY, list);
+    return newM;
   },
-
   deleteMaterial: async (id: string): Promise<void> => {
-    await apiRequest('DELETE', `/api/materials/${id}`);
+    const list = load<CourseMaterial>(MATERIALS_KEY).filter((m) => m.id !== id);
+    save(MATERIALS_KEY, list);
   },
 };
 
-// Institutions API
-export const institutionsAPI = {
-  getAllInstitutions: async (): Promise<Institution[]> => {
-    const response = await apiRequest('GET', '/api/institutions');
-    return await response.json();
-  },
+// ------------------- Institutions -------------------
+const INSTITUTIONS_KEY = "fake_institutions";
 
-  createInstitution: async (institution: any): Promise<Institution> => {
-    const response = await apiRequest('POST', '/api/institutions', institution);
-    return await response.json();
+export const institutionsAPI = {
+  getAllInstitutions: async (): Promise<Institution[]> => load<Institution>(INSTITUTIONS_KEY),
+  createInstitution: async (institution: Institution): Promise<Institution> => {
+    const list = load<Institution>(INSTITUTIONS_KEY);
+    const newI: Institution = { ...institution, id: genId(), createdAt: new Date().toISOString() };
+    list.push(newI);
+    save(INSTITUTIONS_KEY, list);
+    return newI;
   },
 };

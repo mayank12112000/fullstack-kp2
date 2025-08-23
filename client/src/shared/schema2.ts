@@ -201,3 +201,20 @@ export type InsertForum = Omit<Forum, "id" | "createdAt">;
 export type InsertForumPost = Omit<ForumPost, "id" | "createdAt" | "updatedAt">;
 export type InsertNotification = Omit<Notification, "id" | "createdAt">;
 export type InsertCourseMaterial = Omit<CourseMaterial, "id" | "uploadedAt">;
+
+export const registerSchema = z.object({
+  username: z.string().min(1, "Username is required"),
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  confirmPassword: z.string().min(1, "Please confirm your password"),
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  role: z.enum(["student", "teacher", "admin", "institute_admin"]).default("student"),
+  avatar: z.string().url().optional(),
+  isActive: z.boolean().default(true),
+})
+.refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"],
+});
+
